@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Dot Memo</title>
+<meta name="claude:search" content="A minimal 16 by 16 black and white pixel grid on a white page. Click a cell to flip it between white and black. Also known as a dot editor or pixel art pad.">
+<style>
+:root { color-scheme: light; }
+body { margin: 16px; background: white; }
+canvas { display: block; margin: auto; max-width: 100%; }
+</style>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+
+<script>
+const GRID = 16;   // 縦横のドット数
+const CELL = 30;   // 1ドットのサイズ(px)
+
+const canvas = document.getElementById("canvas");
+const ctx = canvas.getContext("2d");
+canvas.width = canvas.height = GRID * CELL;
+
+const state = Array.from({ length: GRID }, () => Array(GRID).fill(0));
+
+function draw() {
+  ctx.strokeStyle = "gray";
+  for (let y = 0; y < GRID; y++) {
+    for (let x = 0; x < GRID; x++) {
+      ctx.fillStyle = state[y][x] ? "black" : "white";
+      ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      ctx.strokeRect(x * CELL + 0.5, y * CELL + 0.5, CELL - 1, CELL - 1);
+    }
+  }
+}
+
+canvas.addEventListener("click", e => {
+  const r = canvas.getBoundingClientRect();
+  const x = Math.floor((e.clientX - r.left) / r.width * GRID);
+  const y = Math.floor((e.clientY - r.top) / r.height * GRID);
+  if (x >= 0 && x < GRID && y >= 0 && y < GRID) {
+    state[y][x] ^= 1;   // 0<->1 反転
+    draw();
+  }
+});
+
+draw();
+</script>
+</body>
+</html>
